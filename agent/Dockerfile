@@ -15,12 +15,17 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-RUN adduser --disabled-password --gecos "" appuser && \
+# Use a numeric UID (not just a named user) for the USER directive below.
+# Kubernetes' runAsNonRoot check (required by Agent Sandbox's security
+# policy on GKE) can't resolve a non-numeric username without running the
+# image first, and fails closed with "cannot verify user is non-root" if
+# USER is a name instead of a number.
+RUN adduser --disabled-password --gecos "" --uid 1001 appuser && \
     chown -R appuser:appuser /app
 
 COPY . .
 
-USER appuser
+USER 1001
 ENV PATH="/home/appuser/.local/bin:$PATH"
 
 # Cloud Run sets $PORT itself; our GKE manifests set it to 8080 explicitly.

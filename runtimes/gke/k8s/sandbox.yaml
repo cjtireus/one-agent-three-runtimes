@@ -25,7 +25,8 @@ spec:
       restartPolicy: OnFailure
       automountServiceAccountToken: false # Required
       securityContext:
-        runAsNonRoot: true # Required -- satisfied by the Dockerfile's USER appuser
+        runAsNonRoot: true # Required
+        runAsUser: 1001 # Matches the Dockerfile's numeric USER directive
       nodeSelector:
         sandbox.gke.io/runtime: gvisor # Required
       tolerations:
