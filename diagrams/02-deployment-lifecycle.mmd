@@ -1,0 +1,46 @@
+%%{init: {'theme': 'base', 'themeVariables': {
+  'primaryColor': '#E8F0FE',
+  'primaryTextColor': '#1A237E',
+  'primaryBorderColor': '#4285F4',
+  'lineColor': '#5F6368',
+  'fontFamily': 'Google Sans, Arial, sans-serif'
+}}}%%
+flowchart LR
+    subgraph L1["1. Build"]
+        direction TB
+        B_AE["Agent Engine:\nnone -- Agent Platform\nbuilds its own container"]
+        B_CR["Cloud Run:\ndocker build via\nCloud Build (shared image)"]
+        B_GKE["GKE:\nsame shared image\nas Cloud Run"]
+    end
+
+    subgraph L2["2. Deploy"]
+        direction TB
+        D_AE["adk deploy agent_engine"]
+        D_CR["gcloud run deploy"]
+        D_GKE["kubectl apply\n(Sandbox + Service)"]
+    end
+
+    subgraph L3["3. Scale"]
+        direction TB
+        S_AE["Managed autoscaling\n(no knobs to turn)"]
+        S_CR["Scale to zero,\nrequest-concurrency based"]
+        S_GKE["Pod-based,\ncluster autoscaling"]
+    end
+
+    subgraph L4["4. Isolate"]
+        direction TB
+        I_AE["Google-managed sandbox"]
+        I_CR["gVisor (Cloud Run default)"]
+        I_GKE["gVisor via\nAgent Sandbox on GKE"]
+    end
+
+    B_AE --> D_AE --> S_AE --> I_AE
+    B_CR --> D_CR --> S_CR --> I_CR
+    B_GKE --> D_GKE --> S_GKE --> I_GKE
+
+    classDef ae fill:#E8F0FE,stroke:#4285F4,color:#1A237E;
+    classDef cr fill:#FEF7E0,stroke:#F9AB00,color:#5F3B00;
+    classDef gke fill:#E6F4EA,stroke:#34A853,color:#0D652D;
+    class B_AE,D_AE,S_AE,I_AE ae;
+    class B_CR,D_CR,S_CR,I_CR cr;
+    class B_GKE,D_GKE,S_GKE,I_GKE gke;

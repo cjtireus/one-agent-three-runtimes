@@ -1,0 +1,47 @@
+%%{init: {'theme': 'base', 'themeVariables': {
+  'primaryColor': '#E8F0FE',
+  'primaryTextColor': '#1A237E',
+  'primaryBorderColor': '#4285F4',
+  'lineColor': '#5F6368',
+  'secondaryColor': '#FEF7E0',
+  'tertiaryColor': '#E6F4EA',
+  'fontFamily': 'Google Sans, Arial, sans-serif'
+}}}%%
+flowchart TB
+    subgraph SRC["Source of truth -- one agent/ directory"]
+        AGENT["trip_concierge_agent/\n(ADK Agent, 2 tools)"]
+    end
+
+    AGENT -->|"adk deploy agent_engine"| AE
+    AGENT -->|"Dockerfile + main.py"| IMG["Shared container image\n(Artifact Registry)"]
+
+    IMG -->|"gcloud run deploy"| CR
+    IMG -->|"kubectl apply (Sandbox)"| GKE
+
+    subgraph AE["Vertex AI Agent Engine"]
+        direction TB
+        AE1["Fully managed container\n(built + run by Agent Platform)"]
+    end
+
+    subgraph CR["Cloud Run"]
+        direction TB
+        CR1["Serverless container\nscale-to-zero"]
+    end
+
+    subgraph GKE["GKE Autopilot"]
+        direction TB
+        GKE1["Agent Sandbox\n(gVisor-isolated Pod)"]
+    end
+
+    AE1 --> GEMINI
+    CR1 --> GEMINI
+    GKE1 --> GEMINI
+
+    GEMINI["Gemini 2.5 Flash\n(via Vertex AI)"]
+
+    classDef runtime fill:#E8F0FE,stroke:#4285F4,stroke-width:2px,color:#1A237E;
+    classDef shared fill:#FEF7E0,stroke:#F9AB00,stroke-width:2px,color:#5F3B00;
+    classDef model fill:#E6F4EA,stroke:#34A853,stroke-width:2px,color:#0D652D;
+    class AE,CR,GKE runtime;
+    class IMG shared;
+    class GEMINI model;

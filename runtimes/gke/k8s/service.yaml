@@ -1,0 +1,16 @@
+# Plain Kubernetes Service exposing the Agent Sandbox Pod. Unlike Agent
+# Substrate on GKE's actor model (mTLS/SPIFFE-gated ingress router), an
+# Agent Sandbox Pod is addressed with ordinary Kubernetes networking, so a
+# standard LoadBalancer Service is all that's needed to reach it.
+apiVersion: v1
+kind: Service
+metadata:
+  name: trip-concierge-service
+  namespace: default
+spec:
+  type: LoadBalancer
+  selector:
+    app: trip-concierge-agent
+  ports:
+    - port: 80
+      targetPort: 8080

@@ -1,0 +1,49 @@
+# Runtime 1: Vertex AI Agent Engine (Agent Platform)
+
+The fully managed path. You hand Agent Platform your agent's Python source;
+it builds, containerizes, and runs it for you. There is no Dockerfile, no
+Artifact Registry image, and no infrastructure to manage.
+
+## Prerequisites
+
+- `gcloud` authenticated, with `PROJECT_ID` set in your shell or via
+  `../../scripts/00-config.sh` defaults
+- The `adk` CLI installed: `pip install google-adk`
+- APIs enabled: run `../../scripts/01-enable-apis.sh` once
+
+## Deploy
+
+```bash
+./deploy.sh
+```
+
+This runs `adk deploy agent_engine` against `agent/trip_concierge_agent/`,
+waits for the managed build to finish, and saves the resulting
+`reasoningEngines` resource name to `.agent_engine_resource_name` for the
+test/teardown scripts to use.
+
+## Test
+
+```bash
+./test.sh
+```
+
+Sends one real query ("What's the weather like in Sydney...") through the
+Vertex AI SDK and prints the agent's streamed response.
+
+## Teardown
+
+```bash
+./teardown.sh
+```
+
+Deletes the Agent Engine deployment and its auto-generated managed session
+resource.
+
+## Why this feels different from the other two runtimes
+
+There's no image to build, no port to expose, no YAML to write. The
+trade-off is control: Agent Platform owns the container, the scaling
+behavior, and the serving stack. Compare this file count to
+`../cloud-run/` and `../gke/` -- this is the only runtime with no
+Dockerfile or Kubernetes manifests at all.

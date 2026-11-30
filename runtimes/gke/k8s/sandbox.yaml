@@ -1,0 +1,65 @@
+# Runs the agent as an Agent Sandbox on GKE -- the Kubernetes-native,
+# gVisor-isolated primitive purpose-built for hosting individual agent
+# workloads (as opposed to a plain Deployment).
+#
+# This uses the exact same container image as the Cloud Run runtime
+# (built by scripts/02-build-and-push-image.sh); only how it's scheduled
+# and isolated differs.
+#
+# Placeholders (__IMAGE_URL__, __PROJECT_ID__, __REGION__) are substituted
+# by deploy.sh before this is applied.
+#
+# Docs: https://docs.cloud.google.com/kubernetes-engine/docs/how-to/how-install-agent-sandbox
+apiVersion: agents.x-k8s.io/v1beta1
+kind: Sandbox
+metadata:
+  name: trip-concierge-sandbox
+  namespace: default
+spec:
+  podTemplate:
+    metadata:
+      labels:
+        app: trip-concierge-agent
+    spec:
+      runtimeClassName: gvisor # Required by Agent Sandbox's security policy
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false # Required
+      securityContext:
+        runAsNonRoot: true # Required -- satisfied by the Dockerfile's USER appuser
+      nodeSelector:
+        sandbox.gke.io/runtime: gvisor # Required
+      tolerations:
+        - key: "sandbox.gke.io/runtime"
+          value: "gvisor"
+          effect: "NoSchedule" # Required
+      containers:
+        - name: trip-concierge-agent
+          image: __IMAGE_URL__
+          ports:
+            - containerPort: 8080
+          env:
+            - name: GOOGLE_CLOUD_PROJECT
+              value: "__PROJECT_ID__"
+            - name: GOOGLE_CLOUD_LOCATION
+              value: "__REGION__"
+            - name: GOOGLE_GENAI_USE_VERTEXAI
+              value: "TRUE"
+            - name: PORT
+              value: "8080"
+          securityContext:
+            capabilities:
+              drop: ["ALL"] # Required
+            allowPrivilegeEscalation: false
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              cpu: "1"
+              memory: "1Gi" # Required: limits must be set
+          readinessProbe:
+            httpGet:
+              path: /list-apps
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5
