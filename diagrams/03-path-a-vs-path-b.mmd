@@ -1,0 +1,44 @@
+%%{init: {'theme': 'base', 'themeVariables': {
+  'primaryColor': '#E8F0FE',
+  'primaryTextColor': '#1A237E',
+  'primaryBorderColor': '#4285F4',
+  'lineColor': '#5F6368',
+  'secondaryColor': '#FEF7E0',
+  'tertiaryColor': '#E6F4EA',
+  'fontFamily': 'Google Sans, Arial, sans-serif'
+}}}%%
+flowchart TB
+    AGENT["trip_concierge_agent/\n(ADK source -- the one agent)"]
+
+    subgraph PATHA["Path A -- managed"]
+        direction TB
+        A1["adk deploy agent_engine"]
+        A2["Agent Platform builds +\nruns its own container"]
+        A3["Vertex AI Agent Engine"]
+        A1 --> A2 --> A3
+    end
+
+    subgraph PATHB["Path B -- bring your own container"]
+        direction TB
+        B1["Dockerfile + main.py\n(get_fast_api_app, port 8080)"]
+        B2["gcloud builds submit\n(one shared image, Artifact Registry)"]
+        B3A["gcloud run deploy\n→ Cloud Run"]
+        B3B["kubectl apply (Sandbox)\n→ GKE Agent Sandbox"]
+        B1 --> B2
+        B2 --> B3A
+        B2 --> B3B
+    end
+
+    AGENT --> A1
+    AGENT --> B1
+
+    A3 --> GEMINI["Gemini 2.5 Flash\n(via Vertex AI)"]
+    B3A --> GEMINI
+    B3B --> GEMINI
+
+    classDef patha fill:#E8F0FE,stroke:#4285F4,color:#1A237E;
+    classDef pathb fill:#FEF7E0,stroke:#F9AB00,color:#5F3B00;
+    classDef model fill:#E6F4EA,stroke:#34A853,color:#0D652D;
+    class A1,A2,A3 patha;
+    class B1,B2,B3A,B3B pathb;
+    class GEMINI model;
