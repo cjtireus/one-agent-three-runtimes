@@ -5,8 +5,11 @@
 # runtimes/gke/deploy.sh -- the point being that Cloud Run and GKE run the
 # *identical* container; only how it's scheduled and exposed differs.
 #
-# Agent Engine does not use this Dockerfile: Agent Platform builds and
-# manages its own container from the agent's source code.
+# Agent Engine does not use this Dockerfile in this repo: we deploy it from
+# source (see runtimes/agent-engine/deploy.sh), so Agent Platform builds and
+# manages its own container. Agent Engine can also deploy from a Dockerfile
+# or a prebuilt Artifact Registry image if you want that control -- see
+# https://docs.cloud.google.com/agent-builder/agent-engine/deploy.
 
 FROM python:3.13-slim
 

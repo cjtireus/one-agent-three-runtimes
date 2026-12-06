@@ -9,7 +9,7 @@ Cloud compute platforms, using well-commented `.sh` scripts built on
 
 | # | Runtime | What it is | Container? |
 |---|---|---|---|
-| 1 | [Vertex AI Agent Engine](runtimes/agent-engine/) | Fully managed Agent Platform runtime | Built & run *for* you |
+| 1 | [Vertex AI Agent Engine](runtimes/agent-engine/) | Fully managed Agent Platform runtime | Built & run *for* you (source-deploy; BYOC also supported) |
 | 2 | [Cloud Run](runtimes/cloud-run/) | Serverless containers, scale to zero | You build it, Google runs it |
 | 3 | [GKE, via Agent Sandbox](runtimes/gke/) | Kubernetes-native, gVisor-isolated Pod per agent | You build it, you schedule it |
 
@@ -33,7 +33,12 @@ the interesting part of this repo is *how* it's deployed, not what it does.
 The same agent code is used, byte-for-byte, by all three runtimes:
 
 - **Agent Engine** deploys `agent/trip_concierge_agent/` directly -- no
-  container of our own involved.
+  container of our own involved. This is a choice, not a limitation: Agent
+  Engine also supports deploying from a Dockerfile or from a prebuilt
+  container image in Artifact Registry (the same "bring your own
+  container" model Cloud Run and GKE use) if you need that control. This
+  repo uses the zero-Dockerfile source-deploy path because it's the
+  simplest option Agent Engine offers.
 - **Cloud Run** and **GKE** both run the *identical* container image, built
   once from [`agent/Dockerfile`](agent/Dockerfile) and
   [`agent/main.py`](agent/main.py) (a thin FastAPI wrapper around ADK's

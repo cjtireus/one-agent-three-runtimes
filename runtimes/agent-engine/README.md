@@ -4,6 +4,15 @@ The fully managed path. You hand Agent Platform your agent's Python source;
 it builds, containerizes, and runs it for you. There is no Dockerfile, no
 Artifact Registry image, and no infrastructure to manage.
 
+> **This is the path we chose, not the only path Agent Engine offers.**
+> Agent Engine also supports deploying from a Dockerfile or from a
+> prebuilt container image already in Artifact Registry -- the same
+> "bring your own container" model `../cloud-run/` and `../gke/` use. We
+> picked source-deploy here because it's the zero-Dockerfile option, which
+> makes the contrast with the other two runtimes sharper. See the
+> [deployment methods reference](https://docs.cloud.google.com/agent-builder/agent-engine/deploy)
+> if your use case needs the Dockerfile or container-image path instead.
+
 ## Prerequisites
 
 - `gcloud` authenticated, with `PROJECT_ID` set in your shell or via
@@ -50,8 +59,10 @@ resource.
 
 ## Why this feels different from the other two runtimes
 
-There's no image to build, no port to expose, no YAML to write. The
-trade-off is control: Agent Platform owns the container, the scaling
-behavior, and the serving stack. Compare this file count to
-`../cloud-run/` and `../gke/` -- this is the only runtime with no
-Dockerfile or Kubernetes manifests at all.
+There's no image to build, no port to expose, no YAML to write -- *in this
+demo's configuration*. The trade-off when you deploy from source like this
+is control: Agent Platform owns the container, the scaling behavior, and
+the serving stack. Compare this file count to `../cloud-run/` and
+`../gke/` -- this is the only runtime directory here with no Dockerfile or
+Kubernetes manifests, though that's a property of the source-deploy path
+we picked, not of Agent Engine itself.
