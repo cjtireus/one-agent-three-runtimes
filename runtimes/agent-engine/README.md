@@ -31,6 +31,14 @@ test/teardown scripts to use.
 Sends one real query ("What's the weather like in Sydney...") through the
 Vertex AI SDK and prints the agent's streamed response.
 
+> **SDK freshness note:** `test.py` uses the module-level
+> `vertexai.agent_engines.get()` + `async_stream_query()`, which still
+> works. Newer SDK examples instead use a client instance —
+> `client = vertexai.Client(...)` then `client.agent_engines.get(...)` /
+> `agent.stream_query(...)`. Both patterns are valid as of this writing;
+> see the [current reference](https://docs.cloud.google.com/agent-builder/agent-engine/use/adk)
+> if you're adapting this for a future project.
+
 ## Teardown
 
 ```bash

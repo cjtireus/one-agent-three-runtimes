@@ -4,6 +4,19 @@ Called by test.sh, which supplies the resource name as argv[1]. You can also
 run this directly:
 
     python3 test.py projects/123/locations/europe-west1/reasoningEngines/456
+
+SDK freshness note: this script uses the module-level `agent_engines.get()` +
+`async_stream_query()`, which still works. Newer Vertex AI SDK examples
+instead instantiate a client and call the method on it:
+
+    client = vertexai.Client(project=PROJECT_ID, location=LOCATION)
+    agent = client.agent_engines.get(name=resource_name)
+    for chunk in agent.stream_query(message=question, user_id=user_id):
+        print(chunk, end="", flush=True)
+
+Both patterns are valid today; see
+https://docs.cloud.google.com/agent-builder/agent-engine/use/adk for the
+current reference.
 """
 
 import asyncio
